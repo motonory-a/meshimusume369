@@ -2,6 +2,7 @@
 const ALL = window.MESHI || [];
 const IMG = window.IMAGES || {};
 const ISHI = window.ISHIKEN || {};
+const DISH = window.DISH || {};   // 料理の説明(番号 → 文章)
 const BY = Object.fromEntries(ALL.map(c => [c.n, c]));
 const BDAY = ALL.filter(c => c.m);
 const MIROKU = ALL.filter(c => !c.m);
@@ -69,6 +70,7 @@ function home() {
       </div>
     </div>
   </section>
+  <a class="quiz-door" href="#/quiz"><b>ごはん診断</b><span>3つの質問で、いまのあなたにぴったりのめし娘がわかります</span></a>
   <h2>あなたの誕生日にも、めし娘がいます</h2>
   <form class="bpick" id="bpick"><p>誕生日を選んでください</p><div class="bpick-row">
     <select id="bm" aria-label="月">${Array.from({length: 12}, (_, k) => `<option value="${k + 1}">${k + 1}月</option>`).join("")}</select>
@@ -148,7 +150,7 @@ function girlPage(n) {
     <div class="girl-pic">${pic(c, "ig")}</div>
     <div>
       <div class="girl-title"><span class="no">No.${pad3(c.n)}・${esc(from(c))}</span><h1>${esc(c.name)}<small>${c.m ? `${esc(c.age)}歳・${c.m}月${c.d}日生まれ` : `みろく枠「${MIROKU_ROLE[c.n]}」`}</small></h1></div>
-      <div class="mydish"><span>わたしのご当地めし</span><b>${esc(c.dish)}</b><p>${esc(c.about)}</p><a class="g" href="#/genre/${encodeURIComponent(c.g)}">${esc(c.g)}のめし娘をもっと見る</a></div>
+      <div class="mydish"><span>わたしのご当地めし</span><b>${esc(c.dish)}</b>${has(c, "dish") ? `<img class="dish-img" src="img/dish/${c.n}.webp" alt="${esc(c.dish)}" loading="lazy">` : ""}<p>${esc(DISH[c.n] || c.about)}</p><a class="g" href="#/genre/${encodeURIComponent(c.g)}">${esc(c.g)}のめし娘をもっと見る</a></div>
       <div class="prof"><h3>${esc(c.name)}のプロフィール</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
       <div class="row-btns"><button class="btn" id="share">この子をシェア</button></div>
     </div>
@@ -169,6 +171,36 @@ function about() {
   <p>運営:<a href="https://ryuride.co.jp/" target="_blank" rel="noopener">リュウライド株式会社</a></p></div>`;
 }
 
+
+/* ---------- ごはん診断 ---------- */
+const QUIZ = [
+  { q: "いま食べたい気分は?", a: [["がっつり食べたい", ["肉", "丼・ごはん", "粉もの"]], ["つるっと麺がいい", ["麺"]], ["あったまりたい", ["鍋・汁もの"]], ["海の幸が食べたい", ["魚介"]], ["甘いものがいい", ["スイーツ・果物"]], ["やさしい味がいい", ["郷土・野菜"]]] },
+  { q: "行ってみたいのは?", a: [["北の大地や東北", ["北海道", "東北"]], ["関東や中部", ["関東", "中部"]], ["関西・中国・四国", ["近畿", "中国", "四国"]], ["九州や沖縄", ["九州", "沖縄"]], ["どこでもいい", []]] },
+  { q: "一緒に食べるなら、どんな子?", a: [["明るくにぎやかな子", ["明るく元気", "ムードメーカー", "おしゃべり好き", "人なつっこい"]], ["おっとり癒やし系", ["おっとりマイペース", "のんびり屋", "ちょっと天然", "甘えん坊"]], ["頼れるお姉さん", ["面倒見のいい姉御肌", "しっかり者のお姉さん", "世話焼き", "まじめで几帳面"]], ["ちょっとクールな子", ["クールだけど食べると笑顔", "照れ屋", "負けず嫌い", "好奇心旺盛"]]] },
+];
+function quizPage(ans) {
+  document.title = "ごはん診断｜めし娘";
+  const picked = (ans || "").split("").map(Number).filter(x => !isNaN(x));
+  if (picked.length < QUIZ.length) {
+    const i = picked.length, Q = QUIZ[i];
+    return `<div class="quiz"><p class="quiz-step">ごはん診断 ${i + 1} / ${QUIZ.length}</p><h1>${esc(Q.q)}</h1>
+      <div class="quiz-ans">${Q.a.map(([label], k) => `<a class="btn" href="#/quiz/${picked.join("")}${k}">${esc(label)}</a>`).join("")}</div>
+      ${i ? `<a class="back" href="#/quiz/${picked.slice(0, -1).join("")}">‹ ひとつ前へ</a>` : `<p class="muted">3つの質問に答えると、いまのあなたにぴったりのめし娘が見つかります。</p>`}</div>`;
+  }
+  const [g, a, p] = picked.map((k, i) => QUIZ[i].a[k][1]);
+  const seed = picked.join("") + new Date().toDateString();
+  const rnd = n => { let h = 0; for (const ch of seed + n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 1000; };
+  const score = c => (g.includes(c.g) ? 4 : 0) + (a.length === 0 || a.includes(c.area) ? 3 : 0) + (p.includes(c.pers) ? 2 : 0) + rnd(c.n) / 1000;
+  const top = [...BDAY].sort((x, y) => score(y) - score(x)).slice(0, 4);
+  const c = top[0];
+  return `<div class="quiz"><p class="quiz-step">ごはん診断の結果</p><h1>いまのあなたにぴったりなのは</h1></div>
+  <section class="today"><div class="today-body"><a class="today-pic" href="#/girl/${c.n}">${pic(c, "ig")}</a>
+  <div class="today-text"><span class="from">${esc(from(c))}</span><h1>${esc(c.name)}</h1><p class="dish">${esc(c.dish)}</p><p>${esc(c.about)}</p>
+  <a class="btn pri full" href="#/girl/${c.n}">${esc(c.name)}に会いに行く</a></div></div></section>
+  <h2>こんな子もおすすめ</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">${top.slice(1).map(x => card(x)).join("")}</div>
+  <div class="row-btns"><a class="btn" href="#/quiz">もう一度診断する</a><button class="btn" id="share">結果をシェア</button></div>`;
+}
+
 /* ---------- 道案内 ---------- */
 let lastHash = "";
 const scrollMemo = {};   // 一覧から1人のページへ行って戻ったとき、元の位置に戻す
@@ -183,6 +215,7 @@ function draw(keepY) {
   else if (a === "all") html = allPage(b);
   else if (a === "girl") { html = girlPage(+b); tab = ""; }
   else if (a === "about") html = about();
+  else if (a === "quiz") html = quizPage(b);
   else html = home();
   app.innerHTML = html;
   document.querySelectorAll(".tabs a").forEach(x => x.dataset.tab === tab ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));

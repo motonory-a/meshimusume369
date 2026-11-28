@@ -5,7 +5,8 @@ import re, json, os, io, time, html, urllib.request
 from PIL import Image
 
 FOLDER = "1q3fOgmHnuB8fRDRm4-VVCtGfJSNs0ppF"
-SITE_FOLDER = "1wqCDlAV1d1j2S-YWgjpd9fuQiTaGK-kP"  # 05_サイト素材(トップの大きな絵など)
+SITE_FOLDER = "1wqCDlAV1d1j2S-YWgjpd9fuQiTaGK-kP"
+DISH_FOLDER = "1eSZ9uIfbR8qIfXedklP05oyn1uzKG2ON"  # 06_料理画像:dish_001.png(1品)か dish_001-004.png(2×2で4品)  # 05_サイト素材(トップの大きな絵など)
 UA = {"User-Agent": "Mozilla/5.0"}
 
 def get(url, tries=4):
@@ -37,7 +38,7 @@ def main():
     print("使う絵", len(pick), "枚")
     man_path = "data/drive_manifest.json"
     man = json.load(open(man_path)) if os.path.exists(man_path) else {}
-    for d in ("img/ig", "img/hp", "img/thumb"): os.makedirs(d, exist_ok=True)
+    for d in ("img/ig", "img/hp", "img/thumb", "img/dish"): os.makedirs(d, exist_ok=True)
 
     def save(im, out, width, height=None):
         if height:  # 正方形のサムネ:上寄せで切り抜き
@@ -71,6 +72,32 @@ def main():
             save(im, out, 1920 if m.group(1) == "pc" else 1080); man[out] = fid; print("取り込み", name)
     except Exception as e:
         print("サイト素材を取り出せない", e)
+    # 料理の絵 → img/dish/番号.webp(横4:縦3)
+    def dish_save(im, n):
+        w, h = im.size; tw = min(w, h * 4 // 3); th = tw * 3 // 4
+        im = im.crop(((w - tw) // 2, (h - th) // 2, (w - tw) // 2 + tw, (h - th) // 2 + th)).resize((720, 540), Image.LANCZOS)
+        im.save(f"img/dish/{n}.webp", "WEBP", quality=80, method=6)
+    try:
+        for name, fid in listing(DISH_FOLDER):
+            m = re.match(r"dish_(\d{3})(?:-(\d{3}))?\.(png|jpe?g|webp)$", name)
+            if not m: continue
+            key = f"dish/{name}"
+            if man.get(key) == fid: continue
+            im = Image.open(io.BytesIO(get(f"https://lh3.googleusercontent.com/d/{fid}=w2048"))).convert("RGB")
+            a = int(m.group(1)); b = int(m.group(2) or a)
+            if b == a:
+                dish_save(im, a)
+            else:  # 2×2の格子:左上→右上→左下→右下
+                W, H = im.size; pad = 0.03
+                for k, n in enumerate(range(a, b + 1)):
+                    x, y = k % 2, k // 2
+                    box = (int(W * (x / 2 + pad / 2)), int(H * (y / 2 + pad / 2)), int(W * ((x + 1) / 2 - pad / 2)), int(H * ((y + 1) / 2 - pad / 2)))
+                    dish_save(im.crop(box), n)
+            man[key] = fid; print("料理の絵", name)
+    except Exception as e:
+        print("料理の絵を取り出せない", e)
+    for f in os.listdir("img/dish"):
+        man.setdefault(f"img/dish/{f}", "local")
     json.dump(man, open(man_path, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     have = {}
     for p in man:
