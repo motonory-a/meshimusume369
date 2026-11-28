@@ -55,7 +55,7 @@ function home() {
   document.title = "めし娘｜全国のご当地女子369人が、地元のごはんを紹介";
   const prefs = PREF_ORDER;
   return `
-  <div class="kv" id="kv"><picture><source media="(min-width:760px)" srcset="img/top_pc.webp"><img src="img/top_sp.webp" alt="小さな食堂で、ご当地めしを囲むめし娘たち" onerror="this.onerror=null;this.src='img/top_pc.webp';this.addEventListener('error',()=>document.getElementById('kv').remove())"></picture></div>
+  <div class="kv" id="kv"><img src="img/top_pc.webp" alt="小さな食堂で、ご当地めしを囲むめし娘たち" onerror="document.getElementById('kv').remove()"></div>
   <div class="kv-copy"><b>今日は、どの子と食べようか。</b><span>全国47都道府県、おいしい出会いが毎日ひとつ。</span></div>
   <section class="today" aria-label="今日のめし娘">
     <div class="today-label">${t.m}月${t.d}日<span>${isToday ? "今日が誕生日のめし娘" : `次の誕生日は${c.m}月${c.d}日`}</span></div>

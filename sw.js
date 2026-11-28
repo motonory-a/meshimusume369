@@ -1,5 +1,5 @@
 // 画面の部品はネット優先、絵は一度見たら手元に残す
-const C = "meshi-v4";
+const C = "meshi-v5";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
