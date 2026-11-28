@@ -5,6 +5,7 @@ const ISHI = window.ISHIKEN || {};
 const BY = Object.fromEntries(ALL.map(c => [c.n, c]));
 const BDAY = ALL.filter(c => c.m);
 const MIROKU = ALL.filter(c => !c.m);
+const PREF_ORDER = "北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県".split(",");
 const AREAS = ["北海道","東北","関東","中部","近畿","中国","四国","九州","沖縄"];
 const GENRES = ["麺","丼・ごはん","鍋・汁もの","粉もの","肉","魚介","スイーツ・果物","郷土・野菜"];
 const GENRE_NOTE = {"麺":"ラーメン、うどん、そば","丼・ごはん":"丼、寿司、おにぎり","鍋・汁もの":"鍋、おでん、汁もの","粉もの":"お好み焼き、餃子、おやき","肉":"和牛、地鶏、からあげ","魚介":"海と川の幸","スイーツ・果物":"甘いもの、旬の果物","郷土・野菜":"野菜、漬物、家庭の味"};
@@ -23,9 +24,10 @@ function pic(c, kind = "thumb") {
   return `<div class="ph">${esc(c.dish)}</div>`;
 }
 function card(c, showDay = true) {
-  return `<a class="card" href="#/girl/${c.n}"><div class="pic">${pic(c)}${showDay ? `<span class="day">${esc(dayLabel(c))}</span>` : ""}</div><b>${esc(c.name)}</b><span>${esc(c.dish)}・${esc(c.m ? c.pref : "全国")}</span></a>`;
+  return `<a class="card" href="#/girl/${c.n}"><div class="pic">${pic(c)}${showDay ? `<span class="day">${esc(dayLabel(c))}</span>` : ""}</div><div class="meta"><span class="from">${esc(from(c))}</span><b>${esc(c.name)}<small>No.${pad3(c.n)}</small></b><span class="dish">${esc(c.dish)}</span></div></a>`;
 }
-const grid = list => list.length ? `<div class="grid">${list.map(c => card(c)).join("")}</div>` : `<p class="empty">見つかりませんでした。ことばを短くして探してみてください。</p>`;
+let SHOW = 24;
+const grid = list => list.length ? `<div class="grid">${list.slice(0, SHOW).map(c => card(c)).join("")}</div>${list.length > SHOW ? `<p class="more"><button class="btn" id="more">もっと見る(あと${list.length - SHOW}人)</button></p>` : ""}` : `<p class="empty">見つかりませんでした。ことばを短くして探してみてください。</p>`;
 
 function today() {
   const t = new Date(); let m = t.getMonth() + 1, d = t.getDate();
@@ -48,30 +50,41 @@ function home() {
   const isToday = list.length > 0;
   if (!isToday) list = nextDays(t, 1);
   const c = list[0];
-  const week = nextDays(t, 7);
+  const i = BDAY.indexOf(c), prev = BDAY[(i - 1 + BDAY.length) % BDAY.length], next = BDAY[(i + 1) % BDAY.length];
   document.title = "めし娘｜全国のご当地女子369人が、地元のごはんを紹介";
+  const prefs = PREF_ORDER;
   return `
-  <div class="today-wrap">
-    <section class="today" aria-label="今日のめし娘">
-      <div class="tag"><span class="tag-date">${isToday ? "今日が誕生日" : "次の誕生日"}・${c.m}月${c.d}日</span><span class="tag-name">${esc(c.name)}</span><span class="tag-pref">${esc(c.pref)}</span></div>
-      <a class="today-pic" href="#/girl/${c.n}">${pic(c, "ig")}<div class="today-cap"><b>${esc(c.dish)}</b><span>${esc(c.about)}</span></div></a>
-    </section>
-    <div>
-      <p class="today-lead">${esc(from(c))}生まれの<b>${esc(c.name)}</b>ちゃんが、地元の${esc(c.dish)}を紹介します。めし娘は、全国のご当地女子369人が、地元のごはんを1日1人ずつ紹介するサイトです。</p>
-      <a class="today-more" href="#/girl/${c.n}">${esc(c.name)}ちゃんのページを見る</a>
+  <div class="kv" id="kv"><picture><source media="(min-width:760px)" srcset="img/top_pc.webp"><img src="img/top_sp.webp" alt="小さな食堂で、ご当地めしを囲むめし娘たち" onerror="this.onerror=null;this.src='img/top_pc.webp';this.addEventListener('error',()=>document.getElementById('kv').remove())"></picture></div>
+  <div class="kv-copy"><b>今日は、どの子と食べようか。</b><span>全国47都道府県、おいしい出会いが毎日ひとつ。</span></div>
+  <section class="today" aria-label="今日のめし娘">
+    <div class="today-label">${t.m}月${t.d}日<span>${isToday ? "今日が誕生日のめし娘" : `次の誕生日は${c.m}月${c.d}日`}</span></div>
+    <div class="today-body">
+      <a class="today-pic" href="#/girl/${c.n}">${pic(c, "ig")}</a>
+      <div class="today-text">
+        <span class="from">${esc(from(c))}</span>
+        <h1>${esc(c.name)}</h1>
+        <p class="dish">${esc(c.dish)}</p>
+        <p>${esc(c.about)}</p>
+        <a class="btn pri full" href="#/girl/${c.n}">${esc(c.name)}に会いに行く</a>
+      </div>
     </div>
-  </div>
-  <h2>この1週間に誕生日の子</h2>
-  <div class="strip">${week.map(x => card(x)).join("")}</div>
-  <h2>探す</h2>
-  <div class="doors">
-    <a class="door" href="#/pref"><b>都道府県から</b><span>地元の子や、旅行先の子に会いに</span></a>
-    <a class="door" href="#/genre"><b>料理のジャンルから</b><span>麺、丼、鍋、スイーツなど8つ</span></a>
-    <a class="door" href="#/cal"><b>誕生日から</b><span>自分や家族と同じ誕生日の子</span></a>
-  </div>
-  <h2>みろく枠の3人</h2>
-  <p class="muted">誕生日の366人とは別に、日本のごはん全体を案内する3人がいます。</p>
-  <div class="mirok">${MIROKU.map(x => card(x)).join("")}</div>`;
+  </section>
+  <h2>あなたの誕生日にも、めし娘がいます</h2>
+  <form class="bpick" id="bpick"><p>誕生日を選んでください</p><div class="bpick-row">
+    <select id="bm" aria-label="月">${Array.from({length: 12}, (_, k) => `<option value="${k + 1}">${k + 1}月</option>`).join("")}</select>
+    <select id="bd" aria-label="日">${Array.from({length: 31}, (_, k) => `<option value="${k + 1}">${k + 1}日</option>`).join("")}</select>
+    <button class="btn pri">会いに行く</button></div></form>
+  <h2>昨日と明日のめし娘</h2>
+  <div class="grid" style="grid-template-columns:repeat(2,1fr);max-width:620px">${card(prev)}${card(next)}</div>
+  <h2>都道府県から探す</h2>
+  <div class="chips">${prefs.map(p => `<a class="chip" href="#/pref/${encodeURIComponent(p)}">${esc(p)}</a>`).join("")}</div>
+  <h2>ジャンルから探す</h2>
+  <div class="genres">${GENRES.map(g => `<a href="#/genre/${encodeURIComponent(g)}"><i>${esc(g[0])}</i>${esc(g)}</a>`).join("")}</div>
+  <h2>みろくのめし娘</h2>
+  <p class="muted">誕生日の366人とは別に、日本のごはん全体を案内する「天・地・人」の3人です。</p>
+  <div class="mirok">${MIROKU.map(x => card(x)).join("")}</div>
+  <h2>めし娘369人</h2>
+  <a class="btn full" href="#/all">369人の一覧を見る</a>`;
 }
 
 function prefIndex() {
@@ -79,7 +92,7 @@ function prefIndex() {
   const count = {};
   BDAY.forEach(c => { (count[c.area] ||= {})[c.pref] = (count[c.area][c.pref] || 0) + 1; });
   return `<h2>都道府県から探す</h2>
-  ${AREAS.map(a => `<div class="area"><h3>${a}</h3><div class="chips">${Object.entries(count[a] || {}).map(([p, n]) => `<a class="chip" href="#/pref/${encodeURIComponent(p)}">${esc(p)}<small>${n}人</small></a>`).join("")}</div></div>`).join("")}`;
+  ${AREAS.map(a => `<div class="area"><h3>${a}</h3><div class="chips">${Object.entries(count[a] || {}).sort((x, y) => PREF_ORDER.indexOf(x[0]) - PREF_ORDER.indexOf(y[0])).map(([p, n]) => `<a class="chip" href="#/pref/${encodeURIComponent(p)}">${esc(p)}<small>${n}人</small></a>`).join("")}</div></div>`).join("")}`;
 }
 function prefPage(p) {
   document.title = `${p}のめし娘｜めし娘`;
@@ -103,7 +116,7 @@ function calPage(m) {
   const list = BDAY.filter(c => c.m === m);
   return `<h2>誕生日から探す</h2>
   <div class="months">${Array.from({length: 12}, (_, i) => `<a href="#/cal/${i + 1}" aria-current="${i + 1 === m}">${i + 1}月</a>`).join("")}</div>
-  <div class="cal">${list.map(c => card(c)).join("")}</div>`;
+  <div class="grid">${list.map(c => card(c)).join("")}</div>`;
 }
 
 function allPage(q) {
@@ -130,23 +143,20 @@ function girlPage(n) {
     ["髪と目", `${c.hair}、${c.eye}`], ["服のモチーフ", c.motif],
   ].filter(r => r[1] && r[1] !== "-");
   return `
-  ${c.m ? `<a class="back" href="#/cal/${c.m}">‹ ${c.m}月生まれの子</a>` : `<a class="back" href="#/">‹ ホーム</a>`}
+  ${c.m ? `<a class="back" href="#/cal/${c.m}">‹ ${c.m}月生まれのめし娘</a>` : `<a class="back" href="#/">‹ ホーム</a>`}
   <article class="girl">
     <div class="girl-pic">${pic(c, "ig")}</div>
     <div>
-      <div class="girl-head">
-        <span class="girl-name" aria-hidden="true">${esc(c.name)}</span>
-        <div class="girl-title"><span class="no">No.${pad3(c.n)}・${esc(dayLabel(c))}</span><h1>${esc(c.name)}</h1><p>${esc(from(c))}生まれ</p></div>
-      </div>
-      <div class="dish"><b>${esc(c.dish)}</b><p>${esc(c.about)}</p><a class="g" href="#/genre/${encodeURIComponent(c.g)}">${esc(c.g)}のほかの子</a></div>
-      <dl class="prof">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-      <button class="share" id="share">この子をシェア</button>
+      <div class="girl-title"><span class="no">No.${pad3(c.n)}・${esc(from(c))}</span><h1>${esc(c.name)}<small>${c.m ? `${esc(c.age)}歳・${c.m}月${c.d}日生まれ` : `みろく枠「${MIROKU_ROLE[c.n]}」`}</small></h1></div>
+      <div class="mydish"><span>わたしのご当地めし</span><b>${esc(c.dish)}</b><p>${esc(c.about)}</p><a class="g" href="#/genre/${encodeURIComponent(c.g)}">${esc(c.g)}のめし娘をもっと見る</a></div>
+      <div class="prof"><h3>${esc(c.name)}のプロフィール</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
+      <div class="row-btns"><button class="btn" id="share">この子をシェア</button></div>
     </div>
   </article>
-  ${has(c, "hp") ? `<section class="omake"><h2>おまけの一枚</h2><div class="omake-pic"><img src="img/hp/${c.n}.webp" alt="${esc(c.name)}のおまけの一枚" loading="lazy"></div></section>` : ""}
-  ${ishi ? `<p class="series">同じ${c.m}月${c.d}日生まれの子が、シリーズの「いしけん！〜天然石研究部〜」にもいます。<a href="https://motonory-a.github.io/ishiken369/#/girl/${ishi[0]}" target="_blank" rel="noopener">${esc(ishi[1])}(${esc(ishi[2])})に会いにいく</a></p>` : ""}
-  ${same.length ? `<h2>${esc(c.pref)}のほかの子</h2><div class="strip">${same.map(x => card(x)).join("")}</div>` : ""}
-  ${prev ? `<nav class="pager" aria-label="前後の誕生日"><a href="#/girl/${prev.n}">‹ 前の日<b>${esc(prev.name)}</b></a><a href="#/girl/${next.n}">次の日 ›<b>${esc(next.name)}</b></a></nav>` : ""}`;
+  ${has(c, "hp") ? `<h2>もう一枚、${esc(c.name)}の日常。</h2><div class="omake-pic"><img src="img/hp/${c.n}.webp" alt="${esc(c.name)}のおまけの一枚" loading="lazy"></div>` : ""}
+  ${ishi ? `<p class="series">同じ${c.m}月${c.d}日生まれの子が、シリーズの「いしけん！〜天然石研究部〜」にもいます。<a href="https://motonory-a.github.io/ishiken369/#/girl/${ishi[0]}" target="_blank" rel="noopener">${esc(ishi[1])}(${esc(ishi[2])})に会いに行く</a></p>` : ""}
+  ${same.length ? `<h2>同じ${esc(c.pref)}のめし娘</h2><div class="strip">${same.map(x => card(x)).join("")}</div>` : ""}
+  ${prev ? `<nav class="pager" aria-label="前後の誕生日"><a href="#/girl/${prev.n}">‹ 前の誕生日<b>${esc(prev.name)}</b></a><a href="#/girl/${next.n}">次の誕生日 ›<b>${esc(next.name)}</b></a></nav>` : ""}`;
 }
 
 function about() {
@@ -160,7 +170,9 @@ function about() {
 }
 
 /* ---------- 道案内 ---------- */
-function route() {
+let lastHash = "";
+const scrollMemo = {};   // 一覧から1人のページへ行って戻ったとき、元の位置に戻す
+function draw(keepY) {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   const [a, b] = h.split("/");
   let html, tab = a || "home";
@@ -174,7 +186,24 @@ function route() {
   else html = home();
   app.innerHTML = html;
   document.querySelectorAll(".tabs a").forEach(x => x.dataset.tab === tab ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
-  window.scrollTo(0, 0);
+  window.scrollTo(0, keepY || 0);
+  wire();
+}
+function route() {
+  scrollMemo[lastHash] = { y: window.scrollY, show: SHOW };
+  const back = scrollMemo[location.hash];
+  SHOW = back ? back.show : 24;
+  lastHash = location.hash;
+  draw(back ? back.y : 0);
+}
+function wire() {
+  const mb = document.getElementById("more");
+  if (mb) mb.onclick = () => { SHOW += 48; draw(window.scrollY); };
+  const bp = document.getElementById("bpick");
+  if (bp) {
+    const t = today(); bp.querySelector("#bm").value = t.m; bp.querySelector("#bd").value = t.d;
+    bp.onsubmit = e => { e.preventDefault(); const m = +bp.querySelector("#bm").value, d = +bp.querySelector("#bd").value; const c = bornOn(m, d)[0]; location.hash = c ? `#/girl/${c.n}` : `#/cal/${m}`; };
+  }
   const s = document.getElementById("share");
   if (s) s.onclick = async () => {
     const data = { title: document.title, url: location.href };

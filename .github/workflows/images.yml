@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pillow
-      - run: python tools/fetch_images.py
+      - run: python -u tools/fetch_images.py
       - name: 変わったものを保存
         run: |
           git config user.name "meshimusume-bot"
