@@ -70,6 +70,8 @@ def main():
             if man.get(out) == fid and os.path.exists(out): continue
             im = Image.open(io.BytesIO(get(f"https://lh3.googleusercontent.com/d/{fid}=w2000"))).convert("RGB")
             save(im, out, 1920 if m.group(1) == "pc" else 1080); man[out] = fid; print("取り込み", name)
+            if m.group(1) == "pc":  # スマホも同じ絵を使う(余白のある横長の絵を真ん中で切る)
+                save(im, "img/top_sp.webp", 1080); man["img/top_sp.webp"] = fid
     except Exception as e:
         print("サイト素材を取り出せない", e)
     # 料理の絵 → img/dish/番号.webp(横4:縦3)
