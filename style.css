@@ -169,3 +169,15 @@ main{max-width:1200px;margin:0 auto;padding:0 16px 32px;outline:none}
 .quiz-step{margin:0;color:var(--matcha);font-weight:500;font-size:14px}
 .quiz-ans{display:grid;gap:10px}
 .quiz-ans .btn{width:100%}
+
+/* 地元で評判の名店10選 */
+.meiten { margin: 2.5rem 0 1rem; }
+.meiten-lead { line-height: 1.8; }
+.meiten-note, .meiten-src { font-size: .85rem; color: #7a6a5e; }
+.meiten-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.meiten-list li { background: #FFFEFA; border: 1px solid #eadfcd; border-radius: 12px; padding: .9rem 1rem; }
+.meiten-list h3 { margin: 0; font-size: 1.05rem; color: #49372D; }
+.meiten-list .area { margin: .1rem 0 .4rem; font-size: .8rem; color: #71856A; }
+.meiten-list p { margin: .3rem 0; line-height: 1.7; font-size: .92rem; }
+.meiten-list .info { font-size: .82rem; color: #7a6a5e; }
+.meiten-list .links a { margin-right: 1rem; font-size: .85rem; color: #C65038; }

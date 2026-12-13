@@ -128,6 +128,27 @@ function allPage(q) {
   return `<h2>${words.length ? `「${esc(q)}」で探した結果` : "369人の一覧"}</h2><p class="muted">${list.length}人</p>${grid(list)}`;
 }
 
+
+/* ---------- 地元で評判の名店10選 ---------- */
+function meitenOn(m) {
+  if (!m) return false;
+  if (/[?&]preview=1/.test(location.search)) return true;
+  const t = new Date(); const ymd = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  return ymd >= m.open;
+}
+function meitenBlock(c) {
+  const m = (window.MEITEN || {})[c.n];
+  if (!meitenOn(m)) return "";
+  const map = s => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " " + s.addr)}`;
+  return `<section class="meiten"><h2>${esc(c.dish)}　地元で評判の名店${m.shops.length}選</h2>
+    <p class="meiten-lead">${esc(m.lead)}</p>
+    <p class="meiten-note">順位はつけていません。${esc(m.asof)}時点の情報です。営業日や時間は変わることがあるので、お出かけ前にお店にお確かめください。</p>
+    <ol class="meiten-list">${m.shops.map(s => `<li><h3>${esc(s.name)}</h3><p class="area">${esc(s.area)}</p><p>${esc(s.note)}</p>
+      <p class="info">${esc(s.hours)}${s.tel ? `/電話 ${esc(s.tel)}` : ""}</p>
+      <p class="links"><a href="${s.url}" target="_blank" rel="noopener">お店の紹介(観光協会)</a><a href="${map(s)}" target="_blank" rel="noopener">地図で見る</a></p></li>`).join("")}</ol>
+    <p class="meiten-src">確かめた先:<a href="${m.src.url}" target="_blank" rel="noopener">${esc(m.src.name)}</a></p></section>`;
+}
+
 function girlPage(n) {
   const c = BY[n];
   if (!c) return `<p class="empty">この番号の子はいません。<a href="#/all">369人の一覧</a>から探してください。</p>`;
@@ -155,6 +176,7 @@ function girlPage(n) {
       <div class="row-btns"><button class="btn" id="share">この子をシェア</button></div>
     </div>
   </article>
+  ${meitenBlock(c)}
   ${has(c, "hp") ? `<h2>もう一枚、${esc(c.name)}の日常。</h2><div class="omake-pic"><img src="img/hp/${c.n}.webp" alt="${esc(c.name)}のおまけの一枚" loading="lazy"></div>` : ""}
   ${ishi ? `<p class="series">同じ${c.m}月${c.d}日生まれの子が、シリーズの「いしけん！〜天然石研究部〜」にもいます。<a href="https://motonory-a.github.io/ishiken369/#/girl/${ishi[0]}" target="_blank" rel="noopener">${esc(ishi[1])}(${esc(ishi[2])})に会いに行く</a></p>` : ""}
   ${same.length ? `<h2>同じ${esc(c.pref)}のめし娘</h2><div class="strip">${same.map(x => card(x)).join("")}</div>` : ""}
