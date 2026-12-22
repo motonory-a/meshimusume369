@@ -181,3 +181,16 @@ main{max-width:1200px;margin:0 auto;padding:0 16px 32px;outline:none}
 .meiten-list p { margin: .3rem 0; line-height: 1.7; font-size: .92rem; }
 .meiten-list .info { font-size: .82rem; color: #7a6a5e; }
 .meiten-list .links a { margin-right: 1rem; font-size: .85rem; color: #C65038; }
+
+.report h1 { font-size: 1.5rem; line-height: 1.5; margin: .2rem 0; color: #49372D; }
+.report-tag { margin: 1rem 0 0; font-size: .85rem; color: #C65038; font-weight: 700; }
+.report-lead { line-height: 1.9; }
+.report-list { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin: 1.2rem 0; }
+.report-list figure { margin: 0; background: #FFFEFA; border: 1px solid #eadfcd; border-radius: 14px; overflow: hidden; }
+.report-list img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.report-list figcaption { padding: .8rem 1rem 1rem; line-height: 1.7; font-size: .92rem; }
+.report-list figcaption b { display: block; font-size: 1.05rem; color: #49372D; }
+.report-card { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; background: #FFFEFA; border: 1px solid #eadfcd; border-radius: 14px; overflow: hidden; text-decoration: none; color: #49372D; }
+.report-card img { width: 130px; height: 104px; object-fit: cover; flex: none; }
+.report-card small { display: block; color: #C65038; font-weight: 700; }
+.report-card span { padding: .6rem 1rem .6rem 0; line-height: 1.5; }

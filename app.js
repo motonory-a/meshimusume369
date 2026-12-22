@@ -71,6 +71,7 @@ function home() {
     </div>
   </section>
   <a class="quiz-door" href="#/quiz"><b>ごはん診断</b><span>3つの質問で、いまのあなたにぴったりのめし娘がわかります</span></a>
+  ${Object.keys(REPORT).map(reportCard).join("")}
   <h2>あなたの誕生日にも、めし娘がいます</h2>
   <form class="bpick" id="bpick"><p>誕生日を選んでください</p><div class="bpick-row">
     <select id="bm" aria-label="月">${Array.from({length: 12}, (_, k) => `<option value="${k + 1}">${k + 1}月</option>`).join("")}</select>
@@ -149,6 +150,36 @@ function meitenBlock(c) {
     <p class="meiten-src">確かめた先:<a href="${m.src.url}" target="_blank" rel="noopener">${esc(m.src.name)}</a></p></section>`;
 }
 
+/* ---------- 食べてきました(実際の写真) ---------- */
+const REPORT = {
+  kani: {
+    title: "かにづくしの会席を食べてきました", shop: "かに道楽", date: "2026年12月21日",
+    lead: "雪の箱根の帰り道、体が冷えた夜に、かにづくしの会席「蓬(よもぎ)」をいただきました。刺身、茹で、蒸し、焼き、お寿司。食べ方が変わると、同じかにでも味わいが変わります。",
+    items: [
+      [1, "お店の入り口の生けす", "かにが迎えてくれます。"],
+      [2, "籠盛", "かにの刺身、かにみそ、ミニサラダ。まずは生の甘みから。"],
+      [0, "茹かに味くらべ", "ズワイがに、タラバがに、毛がに。三種類を食べくらべできる一皿です。"],
+      [3, "かに茶碗蒸し", "三つ葉をのせた、だしのきいた茶碗蒸し。"],
+      [4, "かにグラタン", "表面に焼き目のついた、熱々のグラタン。"],
+      [5, "かに寿司と吸物", "お寿司と、温かい吸物で締めくくり。"],
+      [6, "フルーツ", "最後は、メロンとぶどうでさっぱりと。"],
+    ],
+    girls: [52, 347, 301, 323], word: "かに",
+  },
+};
+function reportPage(k) {
+  const r = REPORT[k];
+  if (!r) return home();
+  document.title = `${r.title}｜めし娘`;
+  return `<a class="back" href="#/">‹ ホーム</a><article class="report"><p class="report-tag">食べてきました</p><h1>${esc(r.title)}</h1>
+    <p class="muted">${esc(r.shop)}/${esc(r.date)}</p><p class="report-lead">${esc(r.lead)}</p>
+    <div class="report-list">${r.items.map(([i, t, d]) => `<figure><img src="img/report/${k}_${i}.webp" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${esc(d)}</figcaption></figure>`).join("")}</div>
+    <p class="muted">写真は運営者が撮影したものです。お店からの依頼や広告ではありません。献立は時期やお店によって変わります。</p></article>
+    <h2>${esc(r.word)}が地元の味の、めし娘</h2><div class="strip">${r.girls.map(n => card(BY[n], true)).join("")}</div>`;
+}
+const reportCard = k => { const r = REPORT[k]; return `<a class="report-card" href="#/report/${k}"><img src="img/report/${k}_0.webp" alt="" loading="lazy"><span><small>食べてきました</small><b>${esc(r.title)}</b></span></a>`; };
+const reportFor = n => Object.keys(REPORT).filter(k => REPORT[k].girls.includes(n)).map(reportCard).join("");
+
 function girlPage(n) {
   const c = BY[n];
   if (!c) return `<p class="empty">この番号の子はいません。<a href="#/all">369人の一覧</a>から探してください。</p>`;
@@ -177,6 +208,7 @@ function girlPage(n) {
     </div>
   </article>
   ${meitenBlock(c)}
+  ${reportFor(c.n)}
   ${has(c, "hp") ? `<h2>もう一枚、${esc(c.name)}の日常。</h2><div class="omake-pic"><img src="img/hp/${c.n}.webp" alt="${esc(c.name)}のおまけの一枚" loading="lazy"></div>` : ""}
   ${ishi ? `<p class="series">同じ${c.m}月${c.d}日生まれの子が、シリーズの「いしけん！〜天然石研究部〜」にもいます。<a href="https://motonory-a.github.io/ishiken369/#/girl/${ishi[0]}" target="_blank" rel="noopener">${esc(ishi[1])}(${esc(ishi[2])})に会いに行く</a></p>` : ""}
   ${same.length ? `<h2>同じ${esc(c.pref)}のめし娘</h2><div class="strip">${same.map(x => card(x)).join("")}</div>` : ""}
@@ -236,6 +268,7 @@ function draw(keepY) {
   else if (a === "cal") html = calPage(+b);
   else if (a === "all") html = allPage(b);
   else if (a === "girl") { html = girlPage(+b); tab = ""; }
+  else if (a === "report") { html = reportPage(b); tab = ""; }
   else if (a === "about") html = about();
   else if (a === "quiz") html = quizPage(b);
   else html = home();
