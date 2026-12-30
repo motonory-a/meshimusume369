@@ -30,9 +30,8 @@ function card(c, showDay = true) {
 let SHOW = 24;
 const grid = list => list.length ? `<div class="grid">${list.slice(0, SHOW).map(c => card(c)).join("")}</div>${list.length > SHOW ? `<p class="more"><button class="btn" id="more">もっと見る(あと${list.length - SHOW}人)</button></p>` : ""}` : `<p class="empty">見つかりませんでした。ことばを短くして探してみてください。</p>`;
 
-function today() {
-  const t = new Date(); let m = t.getMonth() + 1, d = t.getDate();
-  return { m, d };
+function today(t = new Date()) {
+  return { m: t.getMonth() + 1, d: t.getDate() };
 }
 function bornOn(m, d) { return BDAY.filter(c => c.m === m && c.d === d); }
 function nextDays(from, count) {
@@ -45,19 +44,14 @@ function nextDays(from, count) {
 }
 
 /* ---------- ページ ---------- */
-function home() {
-  const t = today();
+function dayCards(t) {
   let list = bornOn(t.m, t.d);
   const isToday = list.length > 0;
   if (!isToday) list = nextDays(t, 1);
   const c = list[0];
   const i = BDAY.indexOf(c), prev = BDAY[(i - 1 + BDAY.length) % BDAY.length], next = BDAY[(i + 1) % BDAY.length];
-  document.title = "めし娘｜全国のご当地女子369人が、地元のごはんを紹介";
-  const prefs = PREF_ORDER;
-  return `
-  <div class="kv" id="kv"><img src="img/top_pc.webp" alt="小さな食堂で、ご当地めしを囲むめし娘たち" onerror="document.getElementById('kv').remove()"></div>
-  <div class="kv-copy"><b>今日は、どの子と食べようか。</b><span>全国47都道府県、おいしい出会いが毎日ひとつ。</span></div>
-  <section class="today" aria-label="今日のめし娘">
+  return {
+    current: `
     <div class="today-label">${t.m}月${t.d}日<span>${isToday ? "今日が誕生日のめし娘" : `次の誕生日は${c.m}月${c.d}日`}</span></div>
     <div class="today-body">
       <a class="today-pic" href="#/girl/${c.n}">${pic(c, "ig")}</a>
@@ -69,7 +63,20 @@ function home() {
         <a class="btn pri full" href="#/girl/${c.n}">${esc(c.name)}に会いに行く</a>
       </div>
     </div>
-  </section>
+    `,
+    around: card(prev) + card(next)
+  };
+}
+
+function home() {
+  const t = today();
+  const cards = dayCards(t);
+  document.title = "めし娘｜全国のご当地女子369人が、地元のごはんを紹介";
+  const prefs = PREF_ORDER;
+  return `
+  <div class="kv" id="kv"><img src="img/top_pc.webp" alt="小さな食堂で、ご当地めしを囲むめし娘たち" onerror="document.getElementById('kv').remove()"></div>
+  <div class="kv-copy"><b>今日は、どの子と食べようか。</b><span>全国47都道府県、おいしい出会いが毎日ひとつ。</span></div>
+  <section class="today" aria-label="今日のめし娘" data-day="${t.m}-${t.d}">${cards.current}</section>
   <a class="quiz-door" href="#/quiz"><b>ごはん診断</b><span>3つの質問で、いまのあなたにぴったりのめし娘がわかります</span></a>
   ${Object.keys(REPORT).map(reportCard).join("")}
   <h2>あなたの誕生日にも、めし娘がいます</h2>
@@ -78,7 +85,7 @@ function home() {
     <select id="bd" aria-label="日">${Array.from({length: 31}, (_, k) => `<option value="${k + 1}">${k + 1}日</option>`).join("")}</select>
     <button class="btn pri">会いに行く</button></div></form>
   <h2>昨日と明日のめし娘</h2>
-  <div class="grid" style="grid-template-columns:repeat(2,1fr);max-width:620px">${card(prev)}${card(next)}</div>
+  <div id="nearbyBirthdays" class="grid" style="grid-template-columns:repeat(2,1fr);max-width:620px">${cards.around}</div>
   <h2>都道府県から探す</h2>
   <div class="chips">${prefs.map(p => `<a class="chip" href="#/pref/${encodeURIComponent(p)}">${esc(p)}</a>`).join("")}</div>
   <h2>ジャンルから探す</h2>
@@ -290,6 +297,7 @@ function wire() {
   const bp = document.getElementById("bpick");
   if (bp) {
     const t = today(); bp.querySelector("#bm").value = t.m; bp.querySelector("#bd").value = t.d;
+    bp.onchange = () => { bp.dataset.edited = "1"; };
     bp.onsubmit = e => { e.preventDefault(); const m = +bp.querySelector("#bm").value, d = +bp.querySelector("#bd").value; const c = bornOn(m, d)[0]; location.hash = c ? `#/girl/${c.n}` : `#/cal/${m}`; };
   }
   const s = document.getElementById("share");
@@ -303,6 +311,35 @@ document.getElementById("hdSearch").addEventListener("submit", e => {
   const q = document.getElementById("q").value.trim();
   location.hash = q ? `#/all/${encodeURIComponent(q)}` : "#/all";
 });
+// 今日の欄だけを入れ替える。検索、選択中の誕生日、詳細画面には触れない。
+let dayTimer;
+function refreshDay() {
+  clearTimeout(dayTimer);
+  const now = new Date();
+  const t = today(now), key = t.m + "-" + t.d;
+  const current = app.querySelector(".today[data-day]");
+  const around = document.getElementById("nearbyBirthdays");
+  if (current && around && current.dataset.day !== key) {
+    const cards = dayCards(t);
+    current.innerHTML = cards.current;
+    around.innerHTML = cards.around;
+    current.dataset.day = key;
+    const bp = document.getElementById("bpick");
+    if (bp && !bp.dataset.edited) {
+      bp.querySelector("#bm").value = t.m;
+      bp.querySelector("#bd").value = t.d;
+    }
+  }
+  // 夏時間の切り替わる日も、24時間後ではなく端末の次の午前0時に合わせる。
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  dayTimer = setTimeout(refreshDay, next - now);
+}
+window.addEventListener("pageshow", refreshDay);
+window.addEventListener("focus", refreshDay);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshDay();
+});
 window.addEventListener("hashchange", route);
 route();
+refreshDay();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
