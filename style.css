@@ -194,3 +194,16 @@ main{max-width:1200px;margin:0 auto;padding:0 16px 32px;outline:none}
 .report-card img { width: 130px; height: 104px; object-fit: cover; flex: none; }
 .report-card small { display: block; color: #C65038; font-weight: 700; }
 .report-card span { padding: .6rem 1rem .6rem 0; line-height: 1.5; }
+
+/* 幅320・文字200%でもカードや誕生日の操作が画面外へ出ないようにする。 */
+.mirok .card,.grid .card{min-width:0;overflow-wrap:anywhere}
+.mirok .card b,.grid .card b{flex-wrap:wrap}
+.mirok{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr))}
+.bpick-row{display:flex;flex-wrap:wrap}
+.bpick-row select{flex:1 1 auto;min-width:0;max-width:100%}
+.bpick-row .btn{flex:0 0 auto;max-width:100%}
+.hd{height:auto;min-height:56px}
+@media(max-width:480px){
+  .bpick-row .btn{flex-grow:1}
+  .tabs a{height:auto;min-height:var(--tabh);line-height:1.2;text-align:center}
+}
