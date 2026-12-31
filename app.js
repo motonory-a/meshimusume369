@@ -60,7 +60,7 @@ function dayCards(t) {
         <h1>${esc(c.name)}</h1>
         <p class="dish">${esc(c.dish)}</p>
         <p>${esc(c.about)}</p>
-        <a class="btn pri full" href="#/girl/${c.n}">${esc(c.name)}に会いに行く</a>
+        <a class="btn pri full" href="#/girl/${c.n}">料理とプロフィールを見る</a>
       </div>
     </div>
     `,
@@ -75,15 +75,15 @@ function home() {
   const prefs = PREF_ORDER;
   return `
   <div class="kv" id="kv"><img src="img/top_pc.webp" alt="小さな食堂で、ご当地めしを囲むめし娘たち" onerror="document.getElementById('kv').remove()"></div>
-  <div class="kv-copy"><b>今日は、どの子と食べようか。</b><span>全国47都道府県、おいしい出会いが毎日ひとつ。</span></div>
+  <div class="kv-copy"><b>今日は、どこの名物を食べたい？</b><span>47都道府県のめし娘が、地元の一皿を紹介します。</span></div>
   <section class="today" aria-label="今日のめし娘" data-day="${t.m}-${t.d}">${cards.current}</section>
-  <a class="quiz-door" href="#/quiz"><b>ごはん診断</b><span>3つの質問で、いまのあなたにぴったりのめし娘がわかります</span></a>
+  <a class="quiz-door" href="#/quiz"><b>ごはん診断</b><span>3つの質問で、今の気分に合う一皿とめし娘を紹介します。</span></a>
   ${Object.keys(REPORT).map(reportCard).join("")}
-  <h2>あなたの誕生日にも、めし娘がいます</h2>
+  <h2>同じ誕生日のめし娘を探す</h2>
   <form class="bpick" id="bpick"><p>誕生日を選んでください</p><div class="bpick-row">
     <select id="bm" aria-label="月">${Array.from({length: 12}, (_, k) => `<option value="${k + 1}">${k + 1}月</option>`).join("")}</select>
     <select id="bd" aria-label="日">${Array.from({length: 31}, (_, k) => `<option value="${k + 1}">${k + 1}日</option>`).join("")}</select>
-    <button class="btn pri">会いに行く</button></div></form>
+    <button class="btn pri">この日のめし娘を見る</button></div></form>
   <h2>昨日と明日のめし娘</h2>
   <div id="nearbyBirthdays" class="grid" style="grid-template-columns:repeat(2,1fr);max-width:620px">${cards.around}</div>
   <h2>都道府県から探す</h2>
@@ -101,39 +101,39 @@ function prefIndex() {
   document.title = "都道府県から探す｜めし娘";
   const count = {};
   BDAY.forEach(c => { (count[c.area] ||= {})[c.pref] = (count[c.area][c.pref] || 0) + 1; });
-  return `<h2>都道府県から探す</h2>
+  return `<h2>都道府県を選んで、地元の料理とめし娘を見る</h2>
   ${AREAS.map(a => `<div class="area"><h3>${a}</h3><div class="chips">${Object.entries(count[a] || {}).sort((x, y) => PREF_ORDER.indexOf(x[0]) - PREF_ORDER.indexOf(y[0])).map(([p, n]) => `<a class="chip" href="#/pref/${encodeURIComponent(p)}">${esc(p)}<small>${n}人</small></a>`).join("")}</div></div>`).join("")}`;
 }
 function prefPage(p) {
   document.title = `${p}のめし娘｜めし娘`;
   const list = BDAY.filter(c => c.pref === p);
-  return `<a class="back" href="#/pref">‹ 都道府県の一覧</a><h2>${esc(p)}のめし娘</h2><p class="muted">${list.length}人。誕生日の順に並んでいます。</p>${grid(list)}`;
+  return `<a class="back" href="#/pref">‹ 都道府県の一覧</a><h2>${esc(p)}のめし娘</h2><p class="muted">${esc(p)}の${list.length}人を、1月から誕生日順に紹介します。</p>${grid(list)}`;
 }
 
 function genreIndex() {
   document.title = "料理のジャンルから探す｜めし娘";
-  return `<h2>料理のジャンルから探す</h2><div class="doors">${GENRES.map(g => `<a class="door" href="#/genre/${encodeURIComponent(g)}"><b>${esc(g)}</b><span>${esc(GENRE_NOTE[g])}・${ALL.filter(c => c.g === g).length}人</span></a>`).join("")}</div>`;
+  return `<h2>料理のジャンルから探す</h2><div class="doors">${GENRES.map(g => `<a class="door" href="#/genre/${encodeURIComponent(g)}"><b>${esc(g)}</b><span>${esc(GENRE_NOTE[g])}などを紹介する${ALL.filter(c => c.g === g).length}人</span></a>`).join("")}</div>`;
 }
 function genrePage(g) {
   document.title = `${g}のめし娘｜めし娘`;
   const list = ALL.filter(c => c.g === g);
-  return `<a class="back" href="#/genre">‹ ジャンルの一覧</a><h2>${esc(g)}</h2><div class="chips" style="margin-bottom:16px">${GENRES.map(x => `<a class="chip" href="#/genre/${encodeURIComponent(x)}" aria-current="${x === g}">${esc(x)}</a>`).join("")}</div>${grid(list)}`;
+  return `<a class="back" href="#/genre">‹ ほかの料理のジャンルを見る</a><h2>${esc(g)}</h2><div class="chips" style="margin-bottom:16px">${GENRES.map(x => `<a class="chip" href="#/genre/${encodeURIComponent(x)}" aria-current="${x === g}">${esc(x)}</a>`).join("")}</div>${grid(list)}`;
 }
 
 function calPage(m) {
   m = m || today().m;
   document.title = `${m}月生まれのめし娘｜めし娘`;
   const list = BDAY.filter(c => c.m === m);
-  return `<h2>誕生日から探す</h2>
+  return `<h2>${m}月生まれのめし娘　ほかの月も選べます</h2>
   <div class="months">${Array.from({length: 12}, (_, i) => `<a href="#/cal/${i + 1}" aria-current="${i + 1 === m}">${i + 1}月</a>`).join("")}</div>
   <div class="grid">${list.map(c => card(c)).join("")}</div>`;
 }
 
 function allPage(q) {
-  document.title = "369人の一覧｜めし娘";
+  document.title = "めし娘の一覧｜めし娘";
   const words = (q || "").trim().split(/\s+/).filter(Boolean);
   const list = words.length ? ALL.filter(c => words.every(w => [c.name, c.dish, c.pref, c.city, c.about, c.g].join(" ").includes(w))) : ALL;
-  return `<h2>${words.length ? `「${esc(q)}」で探した結果` : "369人の一覧"}</h2><p class="muted">${list.length}人</p>${grid(list)}`;
+  return `<h2>${words.length ? `「${esc(q)}」で探した結果` : "めし娘の一覧"}</h2><p class="muted">${list.length}人</p>${grid(list)}`;
 }
 
 
@@ -160,7 +160,7 @@ function meitenBlock(c) {
 /* ---------- 食べてきました(実際の写真) ---------- */
 const REPORT = {
   kani: {
-    title: "かにづくしの会席を食べてきました", shop: "かに道楽", date: "2026年12月21日",
+    title: "かにづくしの会席で、三種類のかにを食べ比べ", shop: "かに道楽", date: "2026年12月21日",
     lead: "雪の箱根の帰り道、体が冷えた夜に、かにづくしの会席「蓬(よもぎ)」をいただきました。刺身、茹で、蒸し、焼き、お寿司。食べ方が変わると、同じかにでも味わいが変わります。",
     items: [
       [1, "お店の入り口の生けす", "かにが迎えてくれます。"],
@@ -226,7 +226,7 @@ function about() {
   document.title = "めし娘について｜めし娘";
   return `<div class="prose"><h2>めし娘について</h2>
   <p>めし娘は、全国47都道府県のご当地女子が、それぞれの地元のご当地めしを紹介するサイトです。1年366日に1人ずつ、誕生日の季節に合う旬の味を担当しています。さらに、日本のごはん全体を案内する「みろく枠」の3人を合わせて、369人がいます。</p>
-  <p>毎日、その日が誕生日の子が、トップページに出てきます。地元の味を見つけたり、旅行先の名物を知ったりするきっかけにしてください。</p>
+  <p>トップページでは、誕生日を迎えるめし娘と地元の料理を紹介します。地元の味を見つけたり、旅行先の名物を知ったりするきっかけにしてください。</p>
   <p>登場人物はすべて架空の人物で、全員20歳以上です。絵はAIで作成しています。料理の紹介は一般的な情報で、地域やお店によって違うことがあります。</p>
   <p>めし娘は「みろくシリーズ(369)」のひとつです。天然石を女の子にした<a href="https://motonory-a.github.io/ishiken369/" target="_blank" rel="noopener">いしけん！〜天然石研究部〜</a>も、同じシリーズです。</p>
   <p>運営:<a href="https://ryuride.co.jp/" target="_blank" rel="noopener">リュウライド株式会社</a></p></div>`;
@@ -235,7 +235,7 @@ function about() {
 
 /* ---------- ごはん診断 ---------- */
 const QUIZ = [
-  { q: "いま食べたい気分は?", a: [["がっつり食べたい", ["肉", "丼・ごはん", "粉もの"]], ["つるっと麺がいい", ["麺"]], ["あったまりたい", ["鍋・汁もの"]], ["海の幸が食べたい", ["魚介"]], ["甘いものがいい", ["スイーツ・果物"]], ["やさしい味がいい", ["郷土・野菜"]]] },
+  { q: "今、どんなものが食べたい？", a: [["がっつり食べたい", ["肉", "丼・ごはん", "粉もの"]], ["つるっと麺がいい", ["麺"]], ["あったまりたい", ["鍋・汁もの"]], ["海の幸が食べたい", ["魚介"]], ["甘いものがいい", ["スイーツ・果物"]], ["やさしい味がいい", ["郷土・野菜"]]] },
   { q: "行ってみたいのは?", a: [["北の大地や東北", ["北海道", "東北"]], ["関東や中部", ["関東", "中部"]], ["関西・中国・四国", ["近畿", "中国", "四国"]], ["九州や沖縄", ["九州", "沖縄"]], ["どこでもいい", []]] },
   { q: "一緒に食べるなら、どんな子?", a: [["明るくにぎやかな子", ["明るく元気", "ムードメーカー", "おしゃべり好き", "人なつっこい"]], ["おっとり癒やし系", ["おっとりマイペース", "のんびり屋", "ちょっと天然", "甘えん坊"]], ["頼れるお姉さん", ["面倒見のいい姉御肌", "しっかり者のお姉さん", "世話焼き", "まじめで几帳面"]], ["ちょっとクールな子", ["クールだけど食べると笑顔", "照れ屋", "負けず嫌い", "好奇心旺盛"]]] },
 ];
