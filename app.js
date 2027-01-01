@@ -148,7 +148,7 @@ function meitenBlock(c) {
   const m = (window.MEITEN || {})[c.n];
   if (!meitenOn(m)) return "";
   const map = s => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " " + s.addr)}`;
-  return `<section class="meiten"><h2>${esc(c.dish)}　地元で評判の名店${m.shops.length}選</h2>
+  return `<section class="meiten"><h2>${esc(c.dish)}　を味わえる店 ${m.shops.length}店（順不同）</h2>
     <p class="meiten-lead">${esc(m.lead)}</p>
     <p class="meiten-note">順位はつけていません。${esc(m.asof)}時点の情報です。営業日や時間は変わることがあるので、お出かけ前にお店にお確かめください。</p>
     <ol class="meiten-list">${m.shops.map(s => `<li><h3>${esc(s.name)}</h3><p class="area">${esc(s.area)}</p><p>${esc(s.note)}</p>
@@ -179,7 +179,7 @@ function reportPage(k) {
   if (!r) return home();
   document.title = `${r.title}｜めし娘`;
   return `<a class="back" href="#/">‹ ホーム</a><article class="report"><p class="report-tag">食べてきました</p><h1>${esc(r.title)}</h1>
-    <p class="muted">${esc(r.shop)}/${esc(r.date)}</p><p class="report-lead">${esc(r.lead)}</p>
+    <p class="muted">${esc(r.shop)}/${esc(r.date)}（訪問時の献立です）</p><p class="report-lead">${esc(r.lead)}</p>
     <div class="report-list">${r.items.map(([i, t, d]) => `<figure><img src="img/report/${k}_${i}.webp" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${esc(d)}</figcaption></figure>`).join("")}</div>
     <p class="muted">写真は運営者が撮影したものです。お店からの依頼や広告ではありません。献立は時期やお店によって変わります。</p></article>
     <h2>${esc(r.word)}が地元の味の、めし娘</h2><div class="strip">${r.girls.map(n => card(BY[n], true)).join("")}</div>`;
